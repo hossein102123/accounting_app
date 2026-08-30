@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../providers/person_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../models/person.dart';
 import '../models/transaction.dart';
@@ -269,12 +268,6 @@ class _StatementScreenState extends State<StatementScreen> {
   }
 
   void _shareStatement() {
-    final text = '''
-صورتحساب ${widget.person.name}
-مانده حساب: ${formatCurrency(widget.person.balance)}
-
-تاریخ صدور: ${formatDate(DateTime.now())}
-''';
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('قابلیت اشتراک‌گذاری به زودی اضافه می‌شود')),
     );

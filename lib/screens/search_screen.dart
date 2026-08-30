@@ -3,9 +3,6 @@ import 'package:provider/provider.dart';
 import '../providers/person_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../providers/invoice_provider.dart';
-import '../models/person.dart';
-import '../models/transaction.dart';
-import '../models/invoice.dart';
 import '../utils/theme.dart';
 
 class SearchScreen extends StatefulWidget {

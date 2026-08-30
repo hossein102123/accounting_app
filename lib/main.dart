@@ -8,6 +8,7 @@ import 'providers/invoice_provider.dart';
 import 'providers/reminder_provider.dart';
 import 'screens/home_screen.dart';
 import 'utils/theme.dart';
+import 'utils/constants.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

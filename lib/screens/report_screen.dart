@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import '../providers/person_provider.dart';
 import '../providers/transaction_provider.dart';
 import '../providers/invoice_provider.dart';
+import '../models/person.dart';
 import '../utils/theme.dart';
 
 class ReportScreen extends StatefulWidget {
@@ -389,7 +390,7 @@ class _ReportScreenState extends State<ReportScreen> {
                       leading: CircleAvatar(
                         backgroundColor: AppColors.primary.withOpacity(0.1),
                         child: Text(
-                          person.name.substring(0, 1),
+                          person.name.isNotEmpty ? person.name.substring(0, 1) : '?',
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             color: AppColors.primary,

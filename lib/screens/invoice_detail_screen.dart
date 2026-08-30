@@ -282,13 +282,6 @@ class _InvoiceDetailScreenState extends State<InvoiceDetailScreen> {
   }
 
   void _shareInvoice() {
-    final text = '''
-فاکتور ${widget.invoice.typeLabel}
-شماره: ${widget.invoice.invoiceNumber}
-تاریخ: ${formatDate(widget.invoice.date)}
-شخص: ${_person?.name ?? 'نامشخص'}
-جمع کل: ${formatCurrency(widget.invoice.finalAmount)}
-''';
     // share_plus would be used here
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('قابلیت اشتراک‌گذاری به زودی اضافه می‌شود')),

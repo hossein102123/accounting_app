@@ -1,7 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import '../models/person.dart';
-import '../models/transaction.dart';
+import '../models/transaction.dart' as app;
 import '../models/invoice.dart';
 import '../models/reminder.dart';
 
@@ -152,7 +152,7 @@ class DatabaseHelper {
 
   // ==================== TRANSACTION OPERATIONS ====================
 
-  Future<int> insertTransaction(Transaction transaction) async {
+  Future<int> insertTransaction(app.Transaction transaction) async {
     final db = await database;
     final map = transaction.toMap();
     map.remove('id');
@@ -165,13 +165,13 @@ class DatabaseHelper {
     return id;
   }
 
-  Future<List<Transaction>> getAllTransactions() async {
+  Future<List<app.Transaction>> getAllTransactions() async {
     final db = await database;
     final result = await db.query('transactions', orderBy: 'date DESC');
-    return result.map((map) => Transaction.fromMap(map)).toList();
+    return result.map((map) => app.Transaction.fromMap(map)).toList();
   }
 
-  Future<List<Transaction>> getTransactionsByPerson(int personId) async {
+  Future<List<app.Transaction>> getTransactionsByPerson(int personId) async {
     final db = await database;
     final result = await db.query(
       'transactions',
@@ -179,10 +179,10 @@ class DatabaseHelper {
       whereArgs: [personId],
       orderBy: 'date DESC',
     );
-    return result.map((map) => Transaction.fromMap(map)).toList();
+    return result.map((map) => app.Transaction.fromMap(map)).toList();
   }
 
-  Future<List<Transaction>> getTransactionsByDateRange(DateTime start, DateTime end) async {
+  Future<List<app.Transaction>> getTransactionsByDateRange(DateTime start, DateTime end) async {
     final db = await database;
     final result = await db.query(
       'transactions',
@@ -190,10 +190,10 @@ class DatabaseHelper {
       whereArgs: [start.toIso8601String(), end.toIso8601String()],
       orderBy: 'date DESC',
     );
-    return result.map((map) => Transaction.fromMap(map)).toList();
+    return result.map((map) => app.Transaction.fromMap(map)).toList();
   }
 
-  Future<int> deleteTransaction(Transaction transaction) async {
+  Future<int> deleteTransaction(app.Transaction transaction) async {
     final db = await database;
     // Reverse the balance change
     final balanceChange = transaction.isReceipt ? -transaction.amount : transaction.amount;
