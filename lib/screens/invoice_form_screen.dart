@@ -4,6 +4,7 @@ import '../providers/person_provider.dart';
 import '../providers/invoice_provider.dart';
 import '../models/person.dart';
 import '../models/invoice.dart';
+import '../models/invoice_form_item.dart';
 import '../utils/theme.dart';
 
 class InvoiceFormScreen extends StatefulWidget {
@@ -22,7 +23,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
   String _selectedType = 'sale';
   DateTime _selectedDate = DateTime.now();
   DateTime? _dueDate;
-  List<InvoiceItem> _items = [];
+  List<InvoiceFormItem> _items = [];
 
   @override
   void initState() {
@@ -36,20 +37,38 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     _taxController.dispose();
     _notesController.dispose();
     for (var item in _items) {
-      item.description.dispose();
-      item.quantity.dispose();
-      item.unitPrice.dispose();
+      item.dispose();
     }
     super.dispose();
   }
 
-  double get _subtotal => _items.fold(
-      0.0, (sum, item) => sum + (item.quantity * item.unitPrice));
-  double get _totalDiscount =>
-      _items.fold(0.0, (sum, item) => sum + item.discount);
-  double get _totalTax => _items.fold(0.0, (sum, item) => sum + item.tax);
-  double get _total =>
-      _subtotal - _totalDiscount + _totalTax;
+  double get _subtotal {
+    double total = 0;
+    for (var item in _items) {
+      final qty = int.tryParse(item.quantityController.text) ?? 0;
+      final price = double.tryParse(item.unitPriceController.text) ?? 0;
+      total += qty * price;
+    }
+    return total;
+  }
+
+  double get _totalDiscount {
+    double total = 0;
+    for (var item in _items) {
+      total += double.tryParse(item.discountController.text) ?? 0;
+    }
+    return total;
+  }
+
+  double get _totalTax {
+    double total = 0;
+    for (var item in _items) {
+      total += double.tryParse(item.taxController.text) ?? 0;
+    }
+    return total;
+  }
+
+  double get _total => _subtotal - _totalDiscount + _totalTax;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +92,6 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Type selector
               Row(
                 children: [
                   Expanded(
@@ -86,8 +104,6 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-
-              // Person selector
               Consumer<PersonProvider>(
                 builder: (context, provider, child) {
                   return DropdownButtonFormField<Person>(
@@ -113,8 +129,6 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 },
               ),
               const SizedBox(height: 16),
-
-              // Date and Due Date
               Row(
                 children: [
                   Expanded(
@@ -147,14 +161,9 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 ],
               ),
               const SizedBox(height: 24),
-
-              // Invoice items
               const Text(
                 'اقلام فاکتور',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),
               ...List.generate(_items.length, (index) => _buildItemCard(index)),
@@ -165,12 +174,8 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 label: const Text('افزودن قلم'),
               ),
               const SizedBox(height: 24),
-
-              // Summary
               _buildSummarySection(),
               const SizedBox(height: 16),
-
-              // Discount and Tax
               Row(
                 children: [
                   Expanded(
@@ -199,8 +204,6 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-
-              // Notes
               TextFormField(
                 controller: _notesController,
                 decoration: const InputDecoration(
@@ -210,8 +213,6 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 maxLines: 3,
               ),
               const SizedBox(height: 24),
-
-              // Final total
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -223,16 +224,14 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                   children: [
                     const Text(
                       'جمع کل نهایی:',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     Text(
                       formatCurrency(
-                          _total -
-                              double.tryParse(_discountController.text)! +
-                              double.tryParse(_taxController.text)!),
+                        _total -
+                            (double.tryParse(_discountController.text) ?? 0) +
+                            (double.tryParse(_taxController.text) ?? 0),
+                      ),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -266,11 +265,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
         child: Center(
           child: Text(
             label,
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: color,
-              fontSize: 16,
-            ),
+            style: TextStyle(fontWeight: FontWeight.bold, color: color, fontSize: 16),
           ),
         ),
       ),
@@ -289,22 +284,16 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 Expanded(
                   flex: 3,
                   child: TextFormField(
-                    controller: _items[index].description,
-                    decoration: const InputDecoration(
-                      labelText: 'شرح',
-                      isDense: true,
-                    ),
+                    controller: _items[index].descriptionController,
+                    decoration: const InputDecoration(labelText: 'شرح', isDense: true),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   flex: 1,
                   child: TextFormField(
-                    controller: _items[index].quantity,
-                    decoration: const InputDecoration(
-                      labelText: 'تعداد',
-                      isDense: true,
-                    ),
+                    controller: _items[index].quantityController,
+                    decoration: const InputDecoration(labelText: 'تعداد', isDense: true),
                     keyboardType: TextInputType.number,
                     onChanged: (value) => setState(() {}),
                   ),
@@ -316,11 +305,8 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
               children: [
                 Expanded(
                   child: TextFormField(
-                    controller: _items[index].unitPrice,
-                    decoration: const InputDecoration(
-                      labelText: 'قیمت واحد',
-                      isDense: true,
-                    ),
+                    controller: _items[index].unitPriceController,
+                    decoration: const InputDecoration(labelText: 'قیمت واحد', isDense: true),
                     keyboardType: TextInputType.number,
                     onChanged: (value) => setState(() {}),
                   ),
@@ -328,26 +314,17 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    formatCurrency(
-                        (int.tryParse(_items[index].quantity.text) ?? 0) *
-                            (double.tryParse(_items[index].unitPrice.text) ??
-                                0)),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.primary,
-                    ),
+                    formatCurrency(_items[index].totalPrice),
+                    style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary),
                     textAlign: TextAlign.center,
                   ),
                 ),
                 if (_items.length > 1)
                   IconButton(
-                    icon: const Icon(
-                      Icons.delete_rounded,
-                      color: AppColors.error,
-                      size: 20,
-                    ),
+                    icon: const Icon(Icons.delete_rounded, color: AppColors.error, size: 20),
                     onPressed: () {
                       setState(() {
+                        _items[index].dispose();
                         _items.removeAt(index);
                       });
                     },
@@ -374,11 +351,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
           _buildSummaryRow('تخفیف', formatCurrency(_totalDiscount)),
           _buildSummaryRow('مالیات', formatCurrency(_totalTax)),
           const Divider(),
-          _buildSummaryRow(
-            'جمع کل',
-            formatCurrency(_total),
-            isBold: true,
-          ),
+          _buildSummaryRow('جمع کل', formatCurrency(_total), isBold: true),
         ],
       ),
     );
@@ -390,21 +363,8 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              fontSize: isBold ? 16 : 14,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              fontSize: isBold ? 18 : 14,
-              color: isBold ? AppColors.primary : null,
-            ),
-          ),
+          Text(label, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal, fontSize: isBold ? 16 : 14)),
+          Text(value, style: TextStyle(fontWeight: isBold ? FontWeight.bold : FontWeight.normal, fontSize: isBold ? 18 : 14, color: isBold ? AppColors.primary : null)),
         ],
       ),
     );
@@ -412,14 +372,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
 
   void _addItem() {
     setState(() {
-      _items.add(InvoiceItem(
-        invoiceId: 0,
-        description: TextEditingController(),
-        quantity: TextEditingController(text: '1'),
-        unitPrice: TextEditingController(text: '0'),
-        discount: 0.0,
-        tax: 0.0,
-      ));
+      _items.add(InvoiceFormItem());
     });
   }
 
@@ -447,10 +400,7 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('حداقل یک قلم فاکتور اضافه کنید'),
-          backgroundColor: AppColors.error,
-        ),
+        const SnackBar(content: Text('حداقل یک قلم فاکتور اضافه کنید'), backgroundColor: AppColors.error),
       );
       return;
     }
@@ -470,26 +420,21 @@ class _InvoiceFormScreenState extends State<InvoiceFormScreen> {
       dueDate: _dueDate,
     );
 
-    final items = _items
-        .map((item) => InvoiceItem(
-              invoiceId: 0,
-              description: item.description.text,
-              quantity: int.tryParse(item.quantity.text) ?? 1,
-              unitPrice: double.tryParse(item.unitPrice.text) ?? 0,
-              discount: item.discount,
-              tax: item.tax,
-            ))
-        .toList();
+    final items = _items.map((item) => InvoiceItem(
+      invoiceId: 0,
+      description: item.descriptionController.text,
+      quantity: int.tryParse(item.quantityController.text) ?? 1,
+      unitPrice: double.tryParse(item.unitPriceController.text) ?? 0,
+      discount: double.tryParse(item.discountController.text) ?? 0,
+      tax: double.tryParse(item.taxController.text) ?? 0,
+    )).toList();
 
     await provider.addInvoice(invoice, items);
 
     if (mounted) {
       Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('فاکتور با موفقیت ایجاد شد'),
-          backgroundColor: AppColors.success,
-        ),
+        const SnackBar(content: Text('فاکتور با موفقیت ایجاد شد'), backgroundColor: AppColors.success),
       );
     }
   }
